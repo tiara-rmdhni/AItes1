@@ -9,20 +9,31 @@
 </section>
 
 <section class="container section">
-    <form class="filter-bar" method="get">
-        <input type="search" name="q" placeholder="Search money plant, rose, indoor..." value="<%= query %>">
-        <select name="category">
+    <form class="filter-bar" id="plantFilterForm" method="get" action="/plants">
+        <input type="search" name="q" id="filterSearch" placeholder="Search money plant, rose, indoor..." value="<%= query %>">
+        <select name="category" id="filterCategory" aria-label="Filter by category">
             <option value="">All Categories</option>
             <% categories.forEach(function(category) { %>
-            <option value="<%= category %>" <%= selected_category === category ? 'selected' : '' %>><%= category %></option>
+            <option value="<%= category %>" <%= selected_category.toLowerCase() === category.toLowerCase() ? 'selected' : '' %>><%= category %></option>
             <% }); %>
         </select>
-        <select name="sort">
-            <option value="name" <%= sort === 'name' ? 'selected' : '' %>>Sort by Name</option>
-            <option value="low" <%= sort === 'low' ? 'selected' : '' %>>Price Low to High</option>
-            <option value="high" <%= sort === 'high' ? 'selected' : '' %>>Price High to Low</option>
+        <select name="price" id="filterPrice" aria-label="Filter by price">
+            <option value="">All Prices</option>
+            <option value="under200" <%= price_range === 'under200' ? 'selected' : '' %>>Under ₹200</option>
+            <option value="200-500" <%= price_range === '200-500' ? 'selected' : '' %>>₹200 – ₹500</option>
+            <option value="above500" <%= price_range === 'above500' ? 'selected' : '' %>>Above ₹500</option>
         </select>
-        <button class="btn primary" type="submit">Apply</button>
+        <select name="sort" id="filterSort" aria-label="Sort plants">
+            <option value="name" <%= sort === 'name' ? 'selected' : '' %>>Sort by Name</option>
+            <option value="low" <%= sort === 'low' ? 'selected' : '' %>>Price: Low to High</option>
+            <option value="high" <%= sort === 'high' ? 'selected' : '' %>>Price: High to Low</option>
+        </select>
+        <div class="filter-actions">
+            <button class="btn primary" type="submit">Apply</button>
+            <% if (query || selected_category || price_range || sort !== 'name') { %>
+                <a class="btn ghost" href="/plants">Reset</a>
+            <% } %>
+        </div>
     </form>
 
     <% if (plants && plants.length > 0) { %>
@@ -34,10 +45,10 @@
     <% } else { %>
     <div class="empty-state">
         <h3>No plants found</h3>
-        <p>Try another keyword or category.</p>
+        <p>Try another keyword, category, or price range.</p>
         <a class="btn primary" href="/plants">Reset Search</a>
     </div>
     <% } %>
 </section>
 
-<%- include('partials/footer') %>
+<%- include('partials/footer', { scripts: '<script src="/static/js/search.js"></script>' }) %>

@@ -13,6 +13,7 @@ export interface Plant {
   difficulty: string;
   size: string;
   image_emoji: string;
+  image_url?: string;
   created_at: Date;
 }
 
@@ -88,6 +89,33 @@ let nextPlantId = 1;
 let nextOrderId = 1;
 let nextRequestId = 1;
 
+const PLANT_IMAGES: Record<string, string> = {
+  "Areca Palm": "/src/assets/images/areca_palm_product_1795880241093.jpg",
+  "Money Plant": "/src/assets/images/money_plant_product_1795880717486.jpg",
+  "Snake Plant": "/src/assets/images/snake_plant_product_1795880835961.jpg",
+  "Peace Lily": "/src/assets/images/peace_lily_product_1795880973859.jpg",
+  "Aloe Vera": "/src/assets/images/aloe_vera_product_1795880974366.jpg",
+  "Tulsi Holy Basil": "/src/assets/images/tulsi_basil_product_1795880975228.jpg",
+  "Jade Plant": "/src/assets/images/jade_plant_product_1795880975886.jpg",
+  "Rubber Plant": "/src/assets/images/rubber_plant_product_1795880976146.jpg",
+  "Spider Plant": "/src/assets/images/spider_plant_product_1795881270641.jpg",
+  "ZZ Plant": "/src/assets/images/zz_plant_product_1795881271068.jpg",
+  "Lucky Bamboo": "/src/assets/images/lucky_bamboo_product_1795881272197.jpg",
+  "Monstera Deliciosa": "/src/assets/images/monstera_deliciosa_product_1795880976707.jpg",
+  "Bougainvillea": "/src/assets/images/bougainvillea_product_1795881274350.jpg",
+  "Hibiscus": "/src/assets/images/hibiscus_product_1795881272915.jpg",
+  "Rose Plant": "/src/assets/images/rose_plant_product_1795881274112.jpg",
+  "Marigold": "/src/assets/images/marigold_product_1795881668895.jpg",
+  "Curry Leaf Plant": "/src/assets/images/curry_leaf_product_1795881522102.jpg",
+  "Mint Plant": "/src/assets/images/mint_plant_product_1795881670495.jpg",
+  "Lavender": "/src/assets/images/lavender_product_1795881523497.jpg",
+  "Cactus Mix": "/src/assets/images/cactus_mix_product_1795881520483.jpg",
+  "Calathea": "/src/assets/images/calathea_product_1795881521626.jpg",
+  "Fern": "/src/assets/images/fern_product_1795881523712.jpg",
+  "Orchid": "/src/assets/images/orchid_product_1795881670199.jpg",
+  "Bonsai Ficus": "/src/assets/images/bonsai_ficus_product_1795881521231.jpg",
+};
+
 export const plantsStore: Plant[] = RAW_PLANT_DATA.map((p) => ({
   id: nextPlantId++,
   name: p[0],
@@ -103,6 +131,7 @@ export const plantsStore: Plant[] = RAW_PLANT_DATA.map((p) => ({
   difficulty: p[10],
   size: p[11],
   image_emoji: p[12],
+  image_url: PLANT_IMAGES[p[0]],
   created_at: new Date(),
 }));
 

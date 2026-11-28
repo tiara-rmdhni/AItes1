@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3f3e8"/>
+      <stop offset="72%" stop-color="#eaf6ee"/>
+      <stop offset="100%" stop-color="#f2efe7"/>
+    </linearGradient>
+    <linearGradient id="potGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ede9e0"/>
+      <stop offset="45%" stop-color="#f7f4ee"/>
+      <stop offset="100%" stop-color="#dfd9ce"/>
+    </linearGradient>
+    <linearGradient id="leafDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3f8f4e"/>
+      <stop offset="100%" stop-color="#1b562e"/>
+    </linearGradient>
+    <linearGradient id="leafLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#76bf5c"/>
+      <stop offset="100%" stop-color="#367a3f"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  <line x1="0" y1="226" x2="400" y2="226" stroke="#d5dfd5" stroke-width="1" opacity="0.5"/>
+  
+    <ellipse cx="200" cy="268" rx="64" ry="11" fill="#0b3d2a" opacity="0.12"/>
+    <path d="M150 198 L250 198 L244 254 Q242 266 200 266 Q158 266 156 254 Z" fill="url(#potGrad)" stroke="#ded9d0" stroke-width="1.2"/>
+    <ellipse cx="200" cy="198" rx="50" ry="9" fill="#3b3126"/>
+    <ellipse cx="200" cy="196" rx="45" ry="7" fill="#557739" opacity="0.8"/>
+  
+  
+    <g>
+      
+        <g transform="translate(160,132) rotate(-35) scale(0.9)">
+          <path d="M0 72 L0 36" stroke="#6a3047" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="0" cy="0" rx="22" ry="42" fill="#235733" stroke="#9ed8a2" stroke-width="1.5"/>
+          <path d="M0 -36 L0 36" stroke="#b9eab9" stroke-width="2"/>
+          <path d="M0 -20 L-14 -10 M0 -6 L-17 4 M0 8 L-15 18 M0 -20 L14 -10 M0 -6 L17 4 M0 8 L15 18" stroke="#9ed8a2" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+      
+        <g transform="translate(240,132) rotate(35) scale(0.9)">
+          <path d="M0 72 L0 36" stroke="#6a3047" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="0" cy="0" rx="22" ry="42" fill="#235733" stroke="#9ed8a2" stroke-width="1.5"/>
+          <path d="M0 -36 L0 36" stroke="#b9eab9" stroke-width="2"/>
+          <path d="M0 -20 L-14 -10 M0 -6 L-17 4 M0 8 L-15 18 M0 -20 L14 -10 M0 -6 L17 4 M0 8 L15 18" stroke="#9ed8a2" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+      
+        <g transform="translate(178,100) rotate(-18) scale(1)">
+          <path d="M0 72 L0 36" stroke="#6a3047" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="0" cy="0" rx="22" ry="42" fill="#235733" stroke="#9ed8a2" stroke-width="1.5"/>
+          <path d="M0 -36 L0 36" stroke="#b9eab9" stroke-width="2"/>
+          <path d="M0 -20 L-14 -10 M0 -6 L-17 4 M0 8 L-15 18 M0 -20 L14 -10 M0 -6 L17 4 M0 8 L15 18" stroke="#9ed8a2" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+      
+        <g transform="translate(222,100) rotate(18) scale(1)">
+          <path d="M0 72 L0 36" stroke="#6a3047" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="0" cy="0" rx="22" ry="42" fill="#235733" stroke="#9ed8a2" stroke-width="1.5"/>
+          <path d="M0 -36 L0 36" stroke="#b9eab9" stroke-width="2"/>
+          <path d="M0 -20 L-14 -10 M0 -6 L-17 4 M0 8 L-15 18 M0 -20 L14 -10 M0 -6 L17 4 M0 8 L15 18" stroke="#9ed8a2" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+      
+        <g transform="translate(200,82) rotate(0) scale(1.08)">
+          <path d="M0 72 L0 36" stroke="#6a3047" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="0" cy="0" rx="22" ry="42" fill="#235733" stroke="#9ed8a2" stroke-width="1.5"/>
+          <path d="M0 -36 L0 36" stroke="#b9eab9" stroke-width="2"/>
+          <path d="M0 -20 L-14 -10 M0 -6 L-17 4 M0 8 L-15 18 M0 -20 L14 -10 M0 -6 L17 4 M0 8 L15 18" stroke="#9ed8a2" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+      
+    </g>
+  
+</svg>

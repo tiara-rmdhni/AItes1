@@ -48,6 +48,7 @@ app.set("views", path.join(__dirname, "views"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use("/static", express.static(path.join(__dirname, "static")));
+app.use("/src/assets", express.static(path.join(__dirname, "src", "assets")));
 
 app.use(
   session({
@@ -150,6 +151,7 @@ function plantToChatDict(plant: Plant): ChatPlantDict {
     difficulty: plant.difficulty,
     size: plant.size,
     emoji: plant.image_emoji,
+    image_url: plant.image_url,
   };
 }
 
@@ -166,6 +168,7 @@ app.get("/", (_req, res) => {
 app.get("/plants", (req, res) => {
   const query = String(req.query.q || "").trim();
   const category = String(req.query.category || "").trim();
+  const priceRange = String(req.query.price || "").trim();
   const sort = String(req.query.sort || "name").trim();
 
   let filtered = [...plantsStore];
@@ -175,12 +178,22 @@ app.get("/plants", (req, res) => {
       (p) =>
         p.name.toLowerCase().includes(qLower) ||
         p.benefits.toLowerCase().includes(qLower) ||
-        p.category.toLowerCase().includes(qLower)
+        p.category.toLowerCase().includes(qLower) ||
+        p.description.toLowerCase().includes(qLower)
     );
   }
   if (category) {
-    filtered = filtered.filter((p) => p.category === category);
+    const catLower = category.toLowerCase();
+    filtered = filtered.filter((p) => p.category.toLowerCase() === catLower);
   }
+  if (priceRange === "under200") {
+    filtered = filtered.filter((p) => p.price < 200);
+  } else if (priceRange === "200-500") {
+    filtered = filtered.filter((p) => p.price >= 200 && p.price <= 500);
+  } else if (priceRange === "above500") {
+    filtered = filtered.filter((p) => p.price > 500);
+  }
+
   if (sort === "low") {
     filtered.sort((a, b) => a.price - b.price);
   } else if (sort === "high") {
@@ -196,6 +209,7 @@ app.get("/plants", (req, res) => {
     categories,
     query,
     selected_category: category,
+    price_range: priceRange,
     sort,
   });
 });
@@ -288,6 +302,7 @@ app.get("/api/plants", (_req, res) => {
       price: p.price,
       stock: p.stock,
       emoji: p.image_emoji,
+      image_url: p.image_url,
       sunlight: p.sunlight,
       water: p.water,
       benefits: p.benefits,

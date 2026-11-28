@@ -1,6 +1,7 @@
 const CHAT_HISTORY_KEY = 'akshayaPlantChatHistoryV2';
 const CHAT_SOUND_KEY = 'akshayaPlantChatSound';
 let lastVoiceInput = false;
+let plantImageMap = {};
 
 function escapeHTML(value){
     return String(value || '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
@@ -25,11 +26,24 @@ function setChatStatus(text){
     if(status) status.textContent = text;
 }
 
+function resolveCardImageUrl(card){
+    if(!card) return '';
+    return card.image_url
+        || plantImageMap[`id:${card.id}`]
+        || plantImageMap[`name:${String(card.name || '').trim().toLowerCase()}`]
+        || '';
+}
+
 function renderPlantCards(cards){
     if(!cards || !cards.length) return '';
-    return `<div class="chat-card-grid">${cards.map(card => `
-        <article class="chat-plant-card">
-            <div class="chat-plant-emoji">${escapeHTML(card.emoji || '🌿')}</div>
+    return `<div class="chat-card-grid">${cards.map(card => {
+        const imgUrl = resolveCardImageUrl(card);
+        const visual = imgUrl
+            ? `<img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(card.name)}" referrerpolicy="no-referrer">`
+            : escapeHTML(card.emoji || '🌿');
+        return `
+        <article class="chat-plant-card" data-plant-id="${escapeHTML(card.id)}" data-plant-name="${escapeHTML(card.name)}">
+            <div class="chat-plant-emoji">${visual}</div>
             <div class="chat-plant-info">
                 <strong>${escapeHTML(card.name)}</strong>
                 <small>${escapeHTML(card.category || 'Plant')} • ₹${Number(card.price || 0).toLocaleString('en-IN')}</small>
@@ -39,8 +53,8 @@ function renderPlantCards(cards){
                     <button type="button" class="chat-add-cart" data-id="${escapeHTML(card.id)}" data-name="${escapeHTML(card.name)}" data-price="${escapeHTML(card.price)}" data-emoji="${escapeHTML(card.emoji || '🌿')}" data-stock="${escapeHTML(card.stock || 99)}">Add</button>
                 </div>
             </div>
-        </article>
-    `).join('')}</div>`;
+        </article>`;
+    }).join('')}</div>`;
 }
 
 function appendChatMessage(text, type, options = {}){
@@ -201,6 +215,46 @@ async function clearChat(){
     renderSuggestions(['Suggest beginner plants', 'Plants under 300', 'Why are leaves turning yellow?']);
 }
 
+async function hydrateChatCardImages(){
+    try{
+        const res = await fetch('/api/plants');
+        if(!res.ok) return;
+        const plants = await res.json();
+        plants.forEach(p => {
+            if(p.image_url){
+                plantImageMap[`id:${p.id}`] = p.image_url;
+                plantImageMap[`name:${String(p.name || '').trim().toLowerCase()}`] = p.image_url;
+            }
+        });
+
+        document.querySelectorAll('#chatMessages .chat-plant-card').forEach(cardEl => {
+            const imgUrl = resolveCardImageUrl({
+                id: cardEl.dataset.plantId,
+                name: cardEl.dataset.plantName
+            });
+            const thumb = cardEl.querySelector('.chat-plant-emoji');
+            if(imgUrl && thumb){
+                thumb.innerHTML = `<img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(cardEl.dataset.plantName || 'Plant')}" referrerpolicy="no-referrer">`;
+            }
+        });
+
+        const history = getChatHistory();
+        let changed = false;
+        history.forEach(item => {
+            if(Array.isArray(item.cards)){
+                item.cards.forEach(card => {
+                    const imgUrl = resolveCardImageUrl(card);
+                    if(imgUrl && card.image_url !== imgUrl){
+                        card.image_url = imgUrl;
+                        changed = true;
+                    }
+                });
+            }
+        });
+        if(changed) saveChatHistory(history);
+    }catch(e){}
+}
+
 document.addEventListener('DOMContentLoaded', function(){
     const toggle = document.getElementById('chatToggle');
     const panel = document.getElementById('chatPanel');
@@ -210,6 +264,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const clearBtn = document.getElementById('clearChat');
 
     loadPreviousChat();
+    hydrateChatCardImages();
     updateSoundButton();
 
     if(toggle && panel) toggle.addEventListener('click', () => {

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3f3e8"/>
+      <stop offset="72%" stop-color="#eaf6ee"/>
+      <stop offset="100%" stop-color="#f2efe7"/>
+    </linearGradient>
+    <linearGradient id="potGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ede9e0"/>
+      <stop offset="45%" stop-color="#f7f4ee"/>
+      <stop offset="100%" stop-color="#dfd9ce"/>
+    </linearGradient>
+    <linearGradient id="leafDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3f8f4e"/>
+      <stop offset="100%" stop-color="#1b562e"/>
+    </linearGradient>
+    <linearGradient id="leafLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#76bf5c"/>
+      <stop offset="100%" stop-color="#367a3f"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  <line x1="0" y1="226" x2="400" y2="226" stroke="#d5dfd5" stroke-width="1" opacity="0.5"/>
+  
+    <ellipse cx="200" cy="264" rx="88" ry="12" fill="#0b3d2a" opacity="0.12"/>
+    <path d="M126 226 L274 226 L262 256 Q200 264 138 256 Z" fill="url(#potGrad)" stroke="#d9d4cb" stroke-width="1.5"/>
+    <ellipse cx="200" cy="226" rx="74" ry="10" fill="#3a2f24"/>
+    <ellipse cx="200" cy="224" rx="68" ry="8" fill="#4f6b32" opacity="0.85"/>
+  
+  
+    <g>
+      <path d="M196 226 Q182 182 212 146 Q230 124 198 98" stroke="#6b4d35" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <path d="M204 166 Q162 152 142 132" stroke="#6b4d35" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M208 134 Q246 122 262 106" stroke="#6b4d35" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="140" cy="122" rx="34" ry="18" fill="url(#leafDark)"/>
+      <ellipse cx="144" cy="116" rx="26" ry="13" fill="url(#leafLight)"/>
+      <ellipse cx="262" cy="98" rx="32" ry="16" fill="url(#leafDark)"/>
+      <ellipse cx="260" cy="92" rx="24" ry="12" fill="url(#leafLight)"/>
+      <ellipse cx="198" cy="84" rx="48" ry="24" fill="url(#leafDark)"/>
+      <ellipse cx="196" cy="76" rx="38" ry="18" fill="url(#leafLight)"/>
+    </g>
+  
+</svg>

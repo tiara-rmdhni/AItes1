@@ -1,6 +1,10 @@
 <article class="product-card">
     <a class="product-image" href="/plant/<%= p.id %>">
-        <span><%= p.image_emoji %></span>
+        <% if (p.image_url) { %>
+            <img src="<%= p.image_url %>" alt="<%= p.name %>" referrerpolicy="no-referrer">
+        <% } else { %>
+            <span><%= p.image_emoji %></span>
+        <% } %>
         <small><%= p.category %></small>
     </a>
     <div class="product-content">

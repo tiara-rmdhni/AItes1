@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3f3e8"/>
+      <stop offset="72%" stop-color="#eaf6ee"/>
+      <stop offset="100%" stop-color="#f2efe7"/>
+    </linearGradient>
+    <linearGradient id="potGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ede9e0"/>
+      <stop offset="45%" stop-color="#f7f4ee"/>
+      <stop offset="100%" stop-color="#dfd9ce"/>
+    </linearGradient>
+    <linearGradient id="leafDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3f8f4e"/>
+      <stop offset="100%" stop-color="#1b562e"/>
+    </linearGradient>
+    <linearGradient id="leafLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#76bf5c"/>
+      <stop offset="100%" stop-color="#367a3f"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgGrad)"/>
+  <line x1="0" y1="226" x2="400" y2="226" stroke="#d5dfd5" stroke-width="1" opacity="0.5"/>
+  
+    <ellipse cx="200" cy="268" rx="64" ry="11" fill="#0b3d2a" opacity="0.12"/>
+    <path d="M150 198 L250 198 L244 254 Q242 266 200 266 Q158 266 156 254 Z" fill="url(#potGrad)" stroke="#ded9d0" stroke-width="1.2"/>
+    <ellipse cx="200" cy="198" rx="50" ry="9" fill="#3b3126"/>
+    <ellipse cx="200" cy="196" rx="45" ry="7" fill="#557739" opacity="0.8"/>
+  
+  
+    <g fill="none" stroke-linecap="round">
+      <path d="M196 194 Q150 110 106 135 Q148 134 192 194" fill="#3a8646" stroke="#f3f8dc" stroke-width="3"/>
+      <path d="M204 194 Q252 108 298 138 Q254 134 208 194" fill="#3a8646" stroke="#f3f8dc" stroke-width="3"/>
+      <path d="M198 194 Q165 80 132 76 Q168 102 196 194" fill="#4aa156" stroke="#f3f8dc" stroke-width="2.5"/>
+      <path d="M202 194 Q236 80 268 74 Q232 104 204 194" fill="#4aa156" stroke="#f3f8dc" stroke-width="2.5"/>
+      <path d="M200 194 Q194 74 202 52 Q212 84 202 194" fill="#52ad5f" stroke="#f6fae3" stroke-width="2.5"/>
+      <path d="M192 194 Q124 148 92 178 Q134 166 192 194" fill="#2e6f39" stroke="#eef5d5" stroke-width="2"/>
+      <path d="M208 194 Q276 148 308 178 Q266 166 208 194" fill="#2e6f39" stroke="#eef5d5" stroke-width="2"/>
+      <path d="M214 190 Q280 130 305 215" stroke="#85b864" stroke-width="2"/>
+      <g transform="translate(305,215)">
+        <path d="M0 0 Q-16 -10 -20 6 Q-8 0 0 0 Z" fill="#58b062" stroke="#f3f8dc" stroke-width="1"/>
+        <path d="M0 0 Q14 -12 22 4 Q10 0 0 0 Z" fill="#58b062" stroke="#f3f8dc" stroke-width="1"/>
+        <path d="M0 0 Q2 14 -6 22 Q4 12 0 0 Z" fill="#43944e" stroke="#f3f8dc" stroke-width="1"/>
+      </g>
+    </g>
+  
+</svg>

@@ -2,7 +2,11 @@
 
 <section class="container section details-grid">
     <div class="details-visual">
-        <span><%= plant.image_emoji %></span>
+        <% if (plant.image_url) { %>
+            <img src="<%= plant.image_url %>" alt="<%= plant.name %>" referrerpolicy="no-referrer">
+        <% } else { %>
+            <span><%= plant.image_emoji %></span>
+        <% } %>
         <small><%= plant.category %></small>
     </div>
     <div class="details-copy">

@@ -13,6 +13,7 @@ export interface ChatPlantDict {
   difficulty: string;
   size: string;
   emoji: string;
+  image_url?: string;
 }
 
 export interface ChatContext {
@@ -28,6 +29,7 @@ export interface ChatCard {
   category: string;
   subtitle: string;
   url: string;
+  image_url?: string;
 }
 
 export interface ChatResponse {
@@ -291,6 +293,7 @@ function plantCard(plant: ChatPlantDict): ChatCard {
     category: plant.category || "Plant",
     subtitle: `${plant.difficulty || "Easy"} care • ${plant.sunlight || "Indirect light"}`,
     url: `/plant/${plant.id}`,
+    image_url: plant.image_url,
   };
 }
 
