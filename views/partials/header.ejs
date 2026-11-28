@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Akshaya AI Plant Shop' %></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar container">
+            <a class="brand" href="/"><span class="brand-icon">🌿</span><span>Akshaya AI Plant Shop</span></a>
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">☰</button>
+            <div class="nav-links" id="navLinks">
+                <a href="/">Home</a>
+                <a href="/plants">Plants</a>
+                <a href="/care-tips">Care Tips</a>
+                <a href="/disease">Disease Check</a>
+                <a href="/request-plant">Request Plant</a>
+                <a href="/contact">Contact</a>
+                <a class="cart-link" href="/cart">Cart <span id="cartCount">0</span></a>
+                <% if (adminLoggedIn) { %>
+                    <a class="admin-top-btn" href="/admin">Admin Dashboard</a>
+                    <a class="logout-top-btn" href="/admin/logout">Logout</a>
+                <% } else { %>
+                    <a class="admin-top-btn" href="/admin/login">Admin</a>
+                <% } %>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <% if (flashes && flashes.length > 0) { %>
+            <section class="container flash-wrap">
+                <% flashes.forEach(function(flash) { %>
+                    <div class="flash flash-<%= flash.category %>"><%= flash.message %></div>
+                <% }); %>
+            </section>
+        <% } %>
