@@ -194,10 +194,12 @@ app.get("/plants", (req, res) => {
     filtered = filtered.filter((p) => p.price > 500);
   }
 
-  if (sort === "low") {
+  if (priceRange === "low" || sort === "low") {
     filtered.sort((a, b) => a.price - b.price);
-  } else if (sort === "high") {
+  } else if (priceRange === "high" || sort === "high") {
     filtered.sort((a, b) => b.price - a.price);
+  } else if (sort === "name_desc") {
+    filtered.sort((a, b) => b.name.localeCompare(a.name));
   } else {
     filtered.sort((a, b) => a.name.localeCompare(b.name));
   }

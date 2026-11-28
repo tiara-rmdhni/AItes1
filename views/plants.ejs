@@ -17,16 +17,17 @@
             <option value="<%= category %>" <%= selected_category.toLowerCase() === category.toLowerCase() ? 'selected' : '' %>><%= category %></option>
             <% }); %>
         </select>
-        <select name="price" id="filterPrice" aria-label="Filter by price">
+        <select name="price" id="filterPrice" aria-label="Filter and sort by price">
             <option value="">All Prices</option>
+            <option value="low" <%= price_range === 'low' ? 'selected' : '' %>>Price: Low to High</option>
+            <option value="high" <%= price_range === 'high' ? 'selected' : '' %>>Price: High to Low</option>
             <option value="under200" <%= price_range === 'under200' ? 'selected' : '' %>>Under ₹200</option>
             <option value="200-500" <%= price_range === '200-500' ? 'selected' : '' %>>₹200 – ₹500</option>
             <option value="above500" <%= price_range === 'above500' ? 'selected' : '' %>>Above ₹500</option>
         </select>
-        <select name="sort" id="filterSort" aria-label="Sort plants">
-            <option value="name" <%= sort === 'name' ? 'selected' : '' %>>Sort by Name</option>
-            <option value="low" <%= sort === 'low' ? 'selected' : '' %>>Price: Low to High</option>
-            <option value="high" <%= sort === 'high' ? 'selected' : '' %>>Price: High to Low</option>
+        <select name="sort" id="filterSort" aria-label="Sort by name">
+            <option value="name" <%= sort === 'name' || !sort ? 'selected' : '' %>>Sort by Name (A – Z)</option>
+            <option value="name_desc" <%= sort === 'name_desc' ? 'selected' : '' %>>Sort by Name (Z – A)</option>
         </select>
         <div class="filter-actions">
             <button class="btn primary" type="submit">Apply</button>
