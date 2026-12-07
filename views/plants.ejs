@@ -21,9 +21,9 @@
             <option value="">All Prices</option>
             <option value="low" <%= price_range === 'low' ? 'selected' : '' %>>Price: Low to High</option>
             <option value="high" <%= price_range === 'high' ? 'selected' : '' %>>Price: High to Low</option>
-            <option value="under200" <%= price_range === 'under200' ? 'selected' : '' %>>Under ₹200</option>
-            <option value="200-500" <%= price_range === '200-500' ? 'selected' : '' %>>₹200 – ₹500</option>
-            <option value="above500" <%= price_range === 'above500' ? 'selected' : '' %>>Above ₹500</option>
+            <option value="under50000" <%= price_range === 'under50000' || price_range === 'under200' ? 'selected' : '' %>>Under Rp50.000</option>
+            <option value="50000-100000" <%= price_range === '50000-100000' || price_range === '200-500' ? 'selected' : '' %>>Rp50.000 – Rp100.000</option>
+            <option value="above100000" <%= price_range === 'above100000' || price_range === 'above500' ? 'selected' : '' %>>Above Rp100.000</option>
         </select>
         <select name="sort" id="filterSort" aria-label="Sort by name">
             <option value="name" <%= sort === 'name' || !sort ? 'selected' : '' %>>Sort by Name (A – Z)</option>

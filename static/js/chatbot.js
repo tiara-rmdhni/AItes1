@@ -46,7 +46,7 @@ function renderPlantCards(cards){
             <div class="chat-plant-emoji">${visual}</div>
             <div class="chat-plant-info">
                 <strong>${escapeHTML(card.name)}</strong>
-                <small>${escapeHTML(card.category || 'Plant')} • ₹${Number(card.price || 0).toLocaleString('en-IN')}</small>
+                <small>${escapeHTML(card.category || 'Plant')} • Rp${Number(card.price || 0).toLocaleString('id-ID')}</small>
                 <span>${escapeHTML(card.subtitle || 'Easy care plant')}</span>
                 <div class="chat-card-actions">
                     <a href="${escapeHTML(card.url || `/plant/${card.id}`)}">View</a>
@@ -91,7 +91,7 @@ function renderSuggestions(suggestions){
     const wrap = document.getElementById('chatSuggestions');
     if(!wrap) return;
     const clean = (suggestions && suggestions.length ? suggestions : [
-        'Suggest beginner plants', 'Plants under 300', 'Why are leaves yellow?'
+        'Suggest beginner plants', 'Plants under 60000', 'Why are leaves yellow?'
     ]).slice(0, 5);
     wrap.innerHTML = clean.map(q => `<button type="button" data-question="${escapeHTML(q)}">${escapeHTML(q)}</button>`).join('');
 }
@@ -132,7 +132,10 @@ async function sendChatMessage(message, options = {}){
 function speakText(text){
     if(!('speechSynthesis' in window) || !text) return;
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text.replace(/₹/g, 'rupees '));
+    const spoken = text
+        .replace(/Rp\s?([\d.]+)/gi, (_, num) => `${num.replace(/\./g, '')} rupiah`)
+        .replace(/₹/g, 'rupiah ');
+    const utter = new SpeechSynthesisUtterance(spoken);
     utter.lang = 'en-IN';
     utter.rate = 0.95;
     utter.pitch = 1;
@@ -212,7 +215,7 @@ async function clearChat(){
         box.innerHTML = '';
         appendChatMessage('Chat cleared. Ask me anything about plants, care, disease, cart or payment.', 'bot');
     }
-    renderSuggestions(['Suggest beginner plants', 'Plants under 300', 'Why are leaves turning yellow?']);
+    renderSuggestions(['Suggest beginner plants', 'Plants under 60000', 'Why are leaves turning yellow?']);
 }
 
 async function hydrateChatCardImages(){
@@ -220,7 +223,11 @@ async function hydrateChatCardImages(){
         const res = await fetch('/api/plants');
         if(!res.ok) return;
         const plants = await res.json();
+        const plantById = new Map();
+        const plantByName = new Map();
         plants.forEach(p => {
+            plantById.set(String(p.id), p);
+            plantByName.set(String(p.name || '').trim().toLowerCase(), p);
             if(p.image_url){
                 plantImageMap[`id:${p.id}`] = p.image_url;
                 plantImageMap[`name:${String(p.name || '').trim().toLowerCase()}`] = p.image_url;
@@ -228,6 +235,8 @@ async function hydrateChatCardImages(){
         });
 
         document.querySelectorAll('#chatMessages .chat-plant-card').forEach(cardEl => {
+            const fresh = plantById.get(String(cardEl.dataset.plantId || ''))
+                || plantByName.get(String(cardEl.dataset.plantName || '').trim().toLowerCase());
             const imgUrl = resolveCardImageUrl({
                 id: cardEl.dataset.plantId,
                 name: cardEl.dataset.plantName
@@ -236,6 +245,16 @@ async function hydrateChatCardImages(){
             if(imgUrl && thumb){
                 thumb.innerHTML = `<img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(cardEl.dataset.plantName || 'Plant')}" referrerpolicy="no-referrer">`;
             }
+            if(fresh){
+                const meta = cardEl.querySelector('.chat-plant-info small');
+                if(meta){
+                    meta.textContent = `${fresh.category || 'Plant'} • Rp${Number(fresh.price || 0).toLocaleString('id-ID')}`;
+                }
+                const addBtn = cardEl.querySelector('.chat-add-cart');
+                if(addBtn){
+                    addBtn.dataset.price = String(fresh.price);
+                }
+            }
         });
 
         const history = getChatHistory();
@@ -243,9 +262,15 @@ async function hydrateChatCardImages(){
         history.forEach(item => {
             if(Array.isArray(item.cards)){
                 item.cards.forEach(card => {
+                    const fresh = plantById.get(String(card.id || ''))
+                        || plantByName.get(String(card.name || '').trim().toLowerCase());
                     const imgUrl = resolveCardImageUrl(card);
                     if(imgUrl && card.image_url !== imgUrl){
                         card.image_url = imgUrl;
+                        changed = true;
+                    }
+                    if(fresh && Number(card.price) !== Number(fresh.price)){
+                        card.price = Number(fresh.price);
                         changed = true;
                     }
                 });

@@ -4,7 +4,7 @@
     <form class="card-panel" method="post">
         <h1><%= plant && plant.id ? 'Edit Plant' : 'Add New Plant' %></h1>
         <div class="two-col"><label>Name<input name="name" value="<%= plant.name || '' %>" required></label><label>Emoji<input name="image_emoji" value="<%= plant.image_emoji || '🌿' %>"></label></div>
-        <div class="two-col"><label>Category<input name="category" value="<%= plant.category || 'Indoor' %>" required></label><label>Price<input type="number" name="price" value="<%= plant.price || '' %>" required></label></div>
+        <div class="two-col"><label>Category<input name="category" value="<%= plant.category || 'Indoor' %>" required></label><label>Price (Rp)<input type="number" name="price" value="<%= plant.price || '' %>" required></label></div>
         <div class="two-col"><label>Stock<input type="number" name="stock" value="<%= plant.stock !== undefined ? plant.stock : 10 %>"></label><label>Difficulty<input name="difficulty" value="<%= plant.difficulty || 'Easy' %>"></label></div>
         <label>Size<input name="size" value="<%= plant.size || 'Medium' %>"></label>
         <label>Sunlight<input name="sunlight" value="<%= plant.sunlight || '' %>" required></label>

@@ -10,7 +10,7 @@
     <div class="product-content">
         <div class="row-between gap">
             <h3><%= p.name %></h3>
-            <span class="price">₹<%= p.price %></span>
+            <span class="price"><%= formatRupiah(p.price) %></span>
         </div>
         <p><%= p.benefits %></p>
         <div class="chips">

@@ -43,10 +43,10 @@ function clearCart(){
 }
 function totals(){
     const subtotal = getCart().reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const delivery = subtotal === 0 || subtotal >= 999 ? 0 : 79;
+    const delivery = subtotal === 0 || subtotal >= 200000 ? 0 : 15000;
     return {subtotal, delivery, total:subtotal + delivery};
 }
-function currency(value){ return `₹${Number(value || 0).toLocaleString('en-IN')}`; }
+function currency(value){ return `Rp${Number(value || 0).toLocaleString('id-ID')}`; }
 function renderCartPage(){
     const container = document.getElementById('cartItems');
     if(!container) return;
@@ -98,8 +98,33 @@ document.addEventListener('click', function(e){
     if(!btn) return;
     addToCart({id:btn.dataset.id, name:btn.dataset.name, price:btn.dataset.price, emoji:btn.dataset.emoji, stock:btn.dataset.stock});
 });
+async function syncCartPrices(){
+    const cart = getCart();
+    if(!cart.length) return;
+    try{
+        const res = await fetch('/api/plants');
+        if(!res.ok) return;
+        const plants = await res.json();
+        const byId = new Map(plants.map(p => [Number(p.id), p]));
+        let changed = false;
+        cart.forEach(item => {
+            const fresh = byId.get(Number(item.id));
+            if(fresh && Number(item.price) !== Number(fresh.price)){
+                item.price = Number(fresh.price);
+                item.stock = Number(fresh.stock || item.stock || 99);
+                changed = true;
+            }
+        });
+        if(changed){
+            saveCart(cart);
+            renderCartPage();
+            if(typeof renderCheckoutPreview === 'function') renderCheckoutPreview();
+        }
+    }catch(e){}
+}
 document.addEventListener('DOMContentLoaded', function(){
     updateCartCount();
+    syncCartPrices();
     const clearBtn = document.getElementById('clearCartBtn');
     if(clearBtn) clearBtn.addEventListener('click', clearCart);
 });

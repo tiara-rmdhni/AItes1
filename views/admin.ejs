@@ -13,7 +13,7 @@
             <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
             <tbody>
                 <% plants.forEach(function(p) { %>
-                <tr><td><%= p.image_emoji %> <%= p.name %></td><td><%= p.category %></td><td>₹<%= p.price %></td><td><%= p.stock %></td><td><a href="/admin/plant/<%= p.id %>/edit">Edit</a><form method="post" action="/admin/plant/<%= p.id %>/delete" class="inline" onsubmit="return confirm('Delete this plant?')"><button>Delete</button></form></td></tr>
+                <tr><td><%= p.image_emoji %> <%= p.name %></td><td><%= p.category %></td><td><%= formatRupiah(p.price) %></td><td><%= p.stock %></td><td><a href="/admin/plant/<%= p.id %>/edit">Edit</a><form method="post" action="/admin/plant/<%= p.id %>/delete" class="inline" onsubmit="return confirm('Delete this plant?')"><button>Delete</button></form></td></tr>
                 <% }); %>
             </tbody>
         </table>
@@ -23,7 +23,7 @@
             <h2>Recent Orders</h2>
             <% if (orders && orders.length > 0) { %>
                 <% orders.forEach(function(o) { %>
-                    <p><strong><%= o.order_no %></strong> - <%= o.customer_name %> - ₹<%= o.total %> - <%= o.payment_status %></p>
+                    <p><strong><%= o.order_no %></strong> - <%= o.customer_name %> - <%= formatRupiah(o.total) %> - <%= o.payment_status %></p>
                 <% }); %>
             <% } else { %>
                 <p>No orders yet.</p>

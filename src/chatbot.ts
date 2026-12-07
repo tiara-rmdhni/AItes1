@@ -107,7 +107,7 @@ const BENEFIT_HINTS: Record<string, string[]> = {
 const SUGGESTION_BANK = {
   start: [
     "Suggest beginner plants",
-    "Plants under 300",
+    "Plants under 60000",
     "How often to water Snake Plant?",
     "Why are leaves turning yellow?",
   ],
@@ -116,10 +116,14 @@ const SUGGESTION_BANK = {
   disease: ["Leaf has brown tips", "Leaf has black spots", "Upload disease image", "Neem oil treatment"],
 };
 
+function formatRp(value: number | string): string {
+  return `Rp${Number(value || 0).toLocaleString("id-ID")}`;
+}
+
 function normalise(text: string): string {
   return (text || "")
     .toLowerCase()
-    .replace(/[^a-z0-9₹\s]/g, " ")
+    .replace(/[^a-z0-9.,₹\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -130,12 +134,22 @@ function tokens(text: string): string[] {
     .filter((t) => t && !STOP_WORDS.has(t));
 }
 
-function moneyLimit(text: string): number | null {
-  let match = text.match(/(?:under|below|less than|upto|up to|within|budget|₹|rs\.?|rupees?)\s*(\d{2,5})/i);
-  if (!match) {
-    match = text.match(/(\d{2,5})\s*(?:budget|rupees?|rs\.?|₹)/i);
+function parseMoneyToken(numStr: string, suffix?: string): number | null {
+  const digits = numStr.replace(/[.,]/g, "");
+  const base = parseInt(digits, 10);
+  if (Number.isNaN(base) || base <= 0) return null;
+  if (suffix && /^(k|rb|ribu)$/i.test(suffix)) {
+    return base * 1000;
   }
-  return match ? parseInt(match[1], 10) : null;
+  return base;
+}
+
+function moneyLimit(text: string): number | null {
+  let match = text.match(/(?:under|below|less than|upto|up to|within|budget|dibawah|di bawah|rp\.?|idr)\s*(\d[\d.,]*)\s*(k|rb|ribu)?/i);
+  if (!match) {
+    match = text.match(/(\d[\d.,]*)\s*(k|rb|ribu)?\s*(?:budget|rupiah|rp\.?|idr)/i);
+  }
+  return match ? parseMoneyToken(match[1], match[2]) : null;
 }
 
 function plantLookup(plants: ChatPlantDict[], plantId?: number): ChatPlantDict | undefined {
@@ -312,13 +326,13 @@ function careReply(plant: ChatPlantDict, message: string): string {
   if (["fertilizer", "fertiliser", "compost", "feed"].some((w) => text.includes(w))) {
     return `For ${name}, fertilizer guidance: ${plant.fertilizer}. Do not over-fertilize during extreme heat or immediately after repotting.`;
   }
-  if (["price", "cost", "rate", "stock", "available"].some((w) => text.includes(w))) {
-    return `${name} is available at ₹${plant.price} and current stock is ${plant.stock ?? 0}. It is listed under ${plant.category || "Plants"}.`;
+  if (["price", "cost", "rate", "stock", "available", "harga"].some((w) => text.includes(w))) {
+    return `${name} is available at ${formatRp(plant.price)} and current stock is ${plant.stock ?? 0}. It is listed under ${plant.category || "Plants"}.`;
   }
   return (
     `${name} is a ${plant.difficulty || "Easy"} care plant. ${plant.description} ` +
     `Care summary: ${plant.sunlight}; ${plant.water}; soil: ${plant.soil}; fertilizer: ${plant.fertilizer}. ` +
-    `Price: ₹${plant.price}.`
+    `Price: ${formatRp(plant.price)}.`
   );
 }
 
@@ -342,8 +356,8 @@ function diseaseReply(message: string): [string, string[]] {
 function compareReply(plants: ChatPlantDict[]): string {
   const [a, b] = plants;
   return (
-    `Comparison: ${a.name} is priced at ₹${a.price}, needs ${a.sunlight} and ${a.water}. ` +
-    `${b.name} is priced at ₹${b.price}, needs ${b.sunlight} and ${b.water}. ` +
+    `Comparison: ${a.name} is priced at ${formatRp(a.price)}, needs ${a.sunlight} and ${a.water}. ` +
+    `${b.name} is priced at ${formatRp(b.price)}, needs ${b.sunlight} and ${b.water}. ` +
     `Choose ${a.name} if you prefer ${a.benefits.toLowerCase()}; choose ${b.name} if you prefer ${b.benefits.toLowerCase()}.`
   );
 }
@@ -385,20 +399,20 @@ export function generateChatResponse(
     intent = "greeting";
     reply =
       "Hello! I am your interactive plant assistant. You can ask things like: " +
-      "best plant for beginners, plants under 300, how to care for Snake Plant, why leaves are yellow, or help me checkout.";
+      "best plant for beginners, plants under 60000, how to care for Snake Plant, why leaves are yellow, or help me checkout.";
     suggestions = SUGGESTION_BANK.start;
   } else if (["payment", "razorpay", "upi", "card", "online pay", "cod", "cash"].some((w) => text.includes(w))) {
     intent = "payment";
     reply =
       "Payment support: Cash on Delivery works directly in this project. Razorpay online payment is already payment-ready; " +
       "add your Razorpay Key ID and Key Secret in the environment variables, then restart the server. The backend creates an order and verifies the payment signature.";
-    suggestions = ["How to checkout?", "Show cart help", "Razorpay setup", "Suggest plants under 500"];
+    suggestions = ["How to checkout?", "Show cart help", "Razorpay setup", "Suggest plants under 100000"];
   } else if (["cart", "checkout", "order", "delivery", "shipping", "address"].some((w) => text.includes(w))) {
     intent = "order_help";
     reply =
       "Ordering flow: open Plants, click Add to Cart, review quantities in Cart, then go to Checkout. " +
-      "Orders below ₹999 show a small delivery fee, while higher orders get free delivery in the demo.";
-    suggestions = ["Show beginner plants", "Payment options", "Plants under 500", "Open checkout"];
+      "Orders below Rp200.000 show a Rp15.000 delivery fee, while orders of Rp200.000 or more get free delivery in the demo.";
+    suggestions = ["Show beginner plants", "Payment options", "Plants under 100000", "Open checkout"];
   } else if (
     ["disease", "sick", "infection", "yellow", "brown", "spots", "spot", "pest", "wilting", "drooping", "fungal", "leaf problem"].some(
       (w) => text.includes(w)
@@ -438,7 +452,7 @@ export function generateChatResponse(
     const category = categoryFromMessage(raw);
     const introBits: string[] = [];
     if (category) introBits.push(`${category} plants`);
-    if (budget) introBits.push(`under ₹${budget}`);
+    if (budget) introBits.push(`under ${formatRp(budget)}`);
     const intro = introBits.length > 0 ? introBits.join(" and ") : "good matching plants";
     const names = recommended.slice(0, 4).map((p) => p.name).join(", ");
     reply = `Here are ${intro}: ${names}. You can view details or add any plant to cart directly from the cards below.`;

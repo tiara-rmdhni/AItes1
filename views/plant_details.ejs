@@ -13,7 +13,7 @@
         <span class="eyebrow"><%= plant.category %> Plant</span>
         <h1><%= plant.name %></h1>
         <p class="lead"><%= plant.description %></p>
-        <div class="price-line">₹<%= plant.price %> <span><%= plant.stock %> plants in stock</span></div>
+        <div class="price-line"><%= formatRupiah(plant.price) %> <span><%= plant.stock %> plants in stock</span></div>
         <div class="care-grid">
             <div><strong>Sunlight</strong><p><%= plant.sunlight %></p></div>
             <div><strong>Water</strong><p><%= plant.water %></p></div>

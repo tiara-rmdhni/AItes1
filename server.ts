@@ -44,6 +44,8 @@ declare module "express-session" {
 app.set("trust proxy", 1);
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
+app.locals.formatRupiah = (amount: number | string) =>
+  `Rp${Number(amount || 0).toLocaleString("id-ID")}`;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -186,12 +188,12 @@ app.get("/plants", (req, res) => {
     const catLower = category.toLowerCase();
     filtered = filtered.filter((p) => p.category.toLowerCase() === catLower);
   }
-  if (priceRange === "under200") {
-    filtered = filtered.filter((p) => p.price < 200);
-  } else if (priceRange === "200-500") {
-    filtered = filtered.filter((p) => p.price >= 200 && p.price <= 500);
-  } else if (priceRange === "above500") {
-    filtered = filtered.filter((p) => p.price > 500);
+  if (priceRange === "under50000" || priceRange === "under200") {
+    filtered = filtered.filter((p) => p.price < 50000);
+  } else if (priceRange === "50000-100000" || priceRange === "200-500") {
+    filtered = filtered.filter((p) => p.price >= 50000 && p.price <= 100000);
+  } else if (priceRange === "above100000" || priceRange === "above500") {
+    filtered = filtered.filter((p) => p.price > 100000);
   }
 
   if (priceRange === "low" || sort === "low") {
@@ -314,7 +316,7 @@ app.get("/api/plants", (_req, res) => {
 
 app.post("/api/cart/summary", (req, res) => {
   const { items, subtotal } = getCartItemsFromRequest(req);
-  const delivery_fee = subtotal >= 999 || subtotal === 0 ? 0 : 79;
+  const delivery_fee = subtotal >= 200000 || subtotal === 0 ? 0 : 15000;
   res.json({
     items,
     subtotal,
@@ -383,7 +385,7 @@ app.post("/api/order", (req, res) => {
     return res.status(400).json({ success: false, message: "Please fill all checkout fields." });
   }
 
-  const delivery_fee = subtotal >= 999 ? 0 : 79;
+  const delivery_fee = subtotal >= 200000 ? 0 : 15000;
   const total = subtotal + delivery_fee;
   const now = new Date();
   const datePart = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, "0")}${String(
@@ -450,7 +452,7 @@ app.post("/api/payment/create-razorpay-order", async (req, res) => {
     });
   }
 
-  const delivery_fee = subtotal >= 999 ? 0 : 79;
+  const delivery_fee = subtotal >= 200000 ? 0 : 15000;
   const total = subtotal + delivery_fee;
 
   try {
@@ -463,7 +465,7 @@ app.post("/api/payment/create-razorpay-order", async (req, res) => {
       },
       body: JSON.stringify({
         amount: total * 100,
-        currency: "INR",
+        currency: "IDR",
         payment_capture: 1,
       }),
     });
@@ -484,7 +486,7 @@ app.post("/api/payment/create-razorpay-order", async (req, res) => {
       key_id: keyId,
       order_id: razorOrder.id,
       amount: total * 100,
-      currency: "INR",
+      currency: "IDR",
     });
   } catch (err) {
     return res.status(500).json({
