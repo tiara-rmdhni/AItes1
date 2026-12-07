@@ -21,11 +21,6 @@
         <div id="diseaseResult" class="order-result"></div>
         <p class="muted small-note">Best result: upload one clear leaf photo with good lighting and plain background.</p>
     </form>
-
-    <div class="card-panel train-note">
-        <h2>How to make this fully AI trained?</h2>
-        <p>Use the included file <strong>TRAIN_DISEASE_MODEL.md</strong>. Keep your dataset in class folders, train with <strong>ai/train_model.py</strong>, and the website will use the saved model from the <strong>models</strong> folder.</p>
-    </div>
 </section>
 
 <%- include('partials/footer', { scripts: `
@@ -35,6 +30,109 @@ const preview = document.getElementById('imagePreview');
 const form = document.getElementById('diseaseForm');
 const result = document.getElementById('diseaseResult');
 const checkBtn = document.getElementById('checkBtn');
+
+function renderDiseaseResult(data){
+    result.innerHTML =
+        '<strong>' + data.disease + '</strong>' +
+        '<p>' + data.advice + '</p>' +
+        '<small>Confidence: ' + data.confidence + ' | Mode: ' + (data.mode || 'Image analysis demo') + '</small>';
+    if(typeof speakText === 'function') speakText(data.disease + '. ' + data.advice);
+}
+
+function loadImageElement(file){
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(e){
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('Failed to decode image'));
+            img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('Failed to read image'));
+        reader.readAsDataURL(file);
+    });
+}
+
+function drawResizedCanvas(img, maxDim){
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+    const width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+    const height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, width, height);
+    return { canvas, ctx, width, height };
+}
+
+function analyzeCanvasFallback(ctx, width, height){
+    const rgba = ctx.getImageData(0, 0, width, height).data;
+    const totalPixels = width * height;
+    let leafPixels = 0, greenCount = 0, yellowCount = 0, brownCount = 0, darkCount = 0, mildewCount = 0;
+    let lumaSum = 0, lumaSqSum = 0;
+
+    for(let i = 0; i < rgba.length; i += 4){
+        const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        lumaSum += luma;
+        lumaSqSum += luma * luma;
+        const brightness = (r + g + b) / 3.0;
+        const maxc = Math.max(r, g, b);
+        const minc = Math.min(r, g, b);
+        const saturation = (maxc - minc) / Math.max(maxc, 1);
+
+        if(saturation > 0.12 && brightness > 25 && brightness < 245){
+            leafPixels++;
+            if(g > r * 1.06 && g > b * 1.04) greenCount++;
+            if(r > 105 && g > 95 && b < 125 && Math.abs(r - g) < 85) yellowCount++;
+            if(r > 55 && g > 30 && b < 105 && r >= g * 0.75 && g >= b * 0.75) brownCount++;
+            if(brightness < 72 && saturation > 0.18) darkCount++;
+            if(brightness > 180 && saturation < 0.20) mildewCount++;
+        }
+    }
+
+    const meanLuma = lumaSum / totalPixels;
+    const contrast = Math.sqrt(Math.max(0, lumaSqSum / totalPixels - meanLuma * meanLuma));
+    const safeLeaf = Math.max(1, leafPixels);
+    const leafRatio = safeLeaf / totalPixels;
+    const greenRatio = greenCount / safeLeaf;
+    const yellowRatio = yellowCount / safeLeaf;
+    const brownRatio = brownCount / safeLeaf;
+    const darkRatio = darkCount / safeLeaf;
+    const mildewRatio = mildewCount / safeLeaf;
+
+    let disease = 'Basic visual check completed';
+    let confidence = 'Demo confidence: 58%';
+    let advice = 'No strong disease pattern was detected. For accurate disease identification, train and connect a dedicated CNN model.';
+
+    if(leafRatio < 0.03){
+        disease = 'Leaf not clearly detected';
+        confidence = 'Low';
+        advice = 'Please upload a close-up photo of one leaf against a plain background with good lighting.';
+    } else if(contrast < 18){
+        disease = 'Image is too blurred for reliable checking';
+        confidence = 'Low';
+        advice = 'Retake the leaf photo in better light and keep the camera steady.';
+    } else if(yellowRatio > 0.18 && greenRatio < 0.50){
+        disease = 'Yellowing leaf symptom';
+        confidence = 'Demo confidence: 68%';
+        advice = 'Yellowing is commonly caused by overwatering, low sunlight, or nutrient deficiency. Check drainage and water only when top soil is dry.';
+    } else if(brownRatio > 0.06 || darkRatio > 0.06){
+        disease = 'Possible fungal leaf spot or blight symptom';
+        confidence = 'Demo confidence: 72%';
+        advice = 'Remove infected leaves, avoid spraying water on leaves, improve airflow, and keep the plant away from other plants for a few days.';
+    } else if(mildewRatio > 0.22 && greenRatio < 0.30){
+        disease = 'Possible powdery mildew or pale fungal growth';
+        confidence = 'Demo confidence: 66%';
+        advice = 'Wipe affected leaves gently, improve ventilation, avoid overcrowding, and do not keep leaves wet overnight.';
+    } else if(greenRatio > 0.35 && brownRatio < 0.08 && yellowRatio < 0.16){
+        disease = 'Leaf looks mostly healthy';
+        confidence = 'Demo confidence: 75%';
+        advice = 'The uploaded leaf appears mostly healthy. Continue proper watering, sunlight, and monthly observation.';
+    }
+
+    return { disease, confidence, advice, mode: 'Browser image analysis' };
+}
 
 leafInput.addEventListener('change', function(){
     const file = this.files[0];
@@ -56,29 +154,48 @@ leafInput.addEventListener('change', function(){
 
 form.addEventListener('submit', async function(e){
     e.preventDefault();
+    const file = leafInput.files && leafInput.files[0];
+    if(!file){
+        result.innerHTML = 'Please upload a clear JPG, PNG, or WEBP leaf photo.';
+        return;
+    }
     result.innerHTML = 'Checking image, please wait...';
     checkBtn.disabled = true;
     checkBtn.textContent = 'Checking...';
 
+    let canvasInfo = null;
     try{
-        const formData = new FormData(this);
+        const img = await loadImageElement(file);
+        canvasInfo = drawResizedCanvas(img, 480);
+        const compressedBlob = await new Promise((resolve) => canvasInfo.canvas.toBlob(resolve, 'image/jpeg', 0.85));
+
+        const formData = new FormData();
+        if(compressedBlob){
+            formData.append('image', compressedBlob, 'leaf.jpg');
+        } else {
+            formData.append('image', file);
+        }
+
         const res = await fetch('/detect', {method:'POST', body: formData});
         const contentType = res.headers.get('content-type') || '';
-        if(!contentType.includes('application/json')){
-            throw new Error('Server returned non-JSON response.');
+        if(res.ok && contentType.includes('application/json')){
+            const data = await res.json();
+            if(data.success){
+                renderDiseaseResult(data);
+                return;
+            }
         }
-        const data = await res.json();
-        if(data.success){
-            result.innerHTML =
-                '<strong>' + data.disease + '</strong>' +
-                '<p>' + data.advice + '</p>' +
-                '<small>Confidence: ' + data.confidence + ' | Mode: ' + (data.mode || 'Image analysis demo') + '</small>';
-            if(typeof speakText === 'function') speakText(data.disease + '. ' + data.advice);
+        if(canvasInfo){
+            renderDiseaseResult(analyzeCanvasFallback(canvasInfo.ctx, canvasInfo.width, canvasInfo.height));
         } else {
-            result.innerHTML = data.message || 'Could not process image. Try a clearer photo.';
+            result.innerHTML = 'Could not process image. Try a clearer photo.';
         }
     }catch(err){
-        result.innerHTML = 'Disease check failed. Please upload a clear JPG, PNG, or WEBP leaf photo.';
+        if(canvasInfo){
+            renderDiseaseResult(analyzeCanvasFallback(canvasInfo.ctx, canvasInfo.width, canvasInfo.height));
+        } else {
+            result.innerHTML = 'Disease check failed. Please upload a clear JPG, PNG, or WEBP leaf photo.';
+        }
         console.error(err);
     }finally{
         checkBtn.disabled = false;

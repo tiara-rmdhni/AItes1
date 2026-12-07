@@ -24,13 +24,11 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const BASE_DIR = fs.existsSync(path.join(__dirname, "views")) ? __dirname : process.cwd();
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const HOST = "0.0.0.0";
-const UPLOAD_DIR = path.join(__dirname, "uploads");
-
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 declare module "express-session" {
   interface SessionData {
@@ -43,14 +41,14 @@ declare module "express-session" {
 
 app.set("trust proxy", 1);
 app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
+app.set("views", path.join(BASE_DIR, "views"));
 app.locals.formatRupiah = (amount: number | string) =>
   `Rp${Number(amount || 0).toLocaleString("id-ID")}`;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use("/static", express.static(path.join(__dirname, "static")));
-app.use("/src/assets", express.static(path.join(__dirname, "src", "assets")));
+app.use("/static", express.static(path.join(BASE_DIR, "static")));
+app.use("/src/assets", express.static(path.join(BASE_DIR, "src", "assets")));
 
 app.use(
   session({
@@ -81,14 +79,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-    filename: (_req, file, cb) => {
-      const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_");
-      cb(null, `${crypto.randomUUID().replace(/-/g, "")}_${safeName}`);
-    },
-  }),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
 });
 
 function adminRequired(req: Request, res: Response, next: NextFunction) {
@@ -341,35 +333,48 @@ app.post("/chatbot/reset", (req, res) => {
   res.json({ success: true, message: "Chat memory cleared." });
 });
 
-app.post("/detect", upload.single("image"), async (req, res) => {
-  const file = req.file;
-  if (!file || !file.originalname) {
-    return res.status(400).json({ success: false, message: "Please upload a clear plant leaf image." });
-  }
+app.post("/detect", (req, res) => {
+  upload.single("image")(req, res, async (uploadErr) => {
+    if (uploadErr) {
+      return res.status(400).json({
+        success: false,
+        message: "Image upload failed or exceeded size limit. Please upload a smaller JPG, PNG, or WEBP photo.",
+        error: uploadErr instanceof Error ? uploadErr.message : String(uploadErr),
+      });
+    }
 
-  const ext = path.extname(file.originalname).toLowerCase().replace(".", "");
-  if (!["jpg", "jpeg", "png", "webp"].includes(ext)) {
-    fs.unlink(file.path, () => {});
-    return res.status(400).json({ success: false, message: "Only JPG, JPEG, PNG or WEBP images are allowed." });
-  }
+    const file = req.file;
+    if (!file || !file.buffer || file.buffer.length === 0) {
+      return res.status(400).json({ success: false, message: "Please upload a clear plant leaf image." });
+    }
 
-  try {
-    const prediction = await predictLeafDisease(file.path);
-    return res.json({
-      success: true,
-      disease: prediction.disease,
-      confidence: prediction.confidence,
-      advice: prediction.advice,
-      mode: prediction.mode,
-      filename: file.filename,
-    });
-  } catch (err) {
-    return res.status(500).json({
-      success: false,
-      message: "Could not analyse this image. Please upload a clear JPG/PNG leaf photo.",
-      error: err instanceof Error ? err.message : String(err),
-    });
-  }
+    const ext = path.extname(file.originalname || "").toLowerCase().replace(".", "");
+    const allowedExt = ["jpg", "jpeg", "png", "webp"].includes(ext);
+    const allowedMime = ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
+      (file.mimetype || "").toLowerCase()
+    );
+    if (!allowedExt && !allowedMime) {
+      return res.status(400).json({ success: false, message: "Only JPG, JPEG, PNG or WEBP images are allowed." });
+    }
+
+    try {
+      const prediction = await predictLeafDisease(file.buffer);
+      return res.json({
+        success: true,
+        disease: prediction.disease,
+        confidence: prediction.confidence,
+        advice: prediction.advice,
+        mode: prediction.mode,
+        filename: file.originalname || "leaf.jpg",
+      });
+    } catch (err) {
+      return res.status(500).json({
+        success: false,
+        message: "Could not analyse this image. Please upload a clear JPG/PNG leaf photo.",
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  });
 });
 
 app.post("/api/order", (req, res) => {
@@ -685,6 +690,10 @@ app.post("/admin/plant/:id/delete", adminRequired, (req, res) => {
   res.redirect("/admin");
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`Akshaya AI Plant Shop listening on http://${HOST}:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, HOST, () => {
+    console.log(`Akshaya AI Plant Shop listening on http://${HOST}:${PORT}`);
+  });
+}
+
+export default app;

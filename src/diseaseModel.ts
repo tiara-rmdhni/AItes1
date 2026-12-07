@@ -1,5 +1,3 @@
-import sharp from "sharp";
-
 export interface DiseasePrediction {
   disease: string;
   confidence: string;
@@ -7,20 +5,19 @@ export interface DiseasePrediction {
   mode: string;
 }
 
-export async function predictLeafDisease(imagePath: string): Promise<DiseasePrediction> {
-  const { data, info } = await sharp(imagePath)
-    .resize(480, 480, { fit: "inside", withoutEnlargement: true })
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  const totalPixels = info.width * info.height;
+export function analyzeRgbPixels(
+  data: Uint8Array,
+  width: number,
+  height: number,
+  mode = "Image analysis demo"
+): DiseasePrediction {
+  const totalPixels = width * height;
   if (totalPixels === 0 || data.length === 0) {
     return {
       disease: "Image could not be analysed",
       confidence: "0%",
       advice: "Please upload a clear JPG/PNG leaf image.",
-      mode: "Image analysis demo",
+      mode,
     };
   }
 
@@ -55,7 +52,7 @@ export async function predictLeafDisease(imagePath: string): Promise<DiseasePred
       if (r > 105 && g > 95 && b < 125 && Math.abs(r - g) < 85) yellowCount++;
       if (r > 55 && g > 30 && b < 105 && r >= g * 0.75 && g >= b * 0.75) brownCount++;
       if (brightness < 72 && saturation > 0.18) darkCount++;
-      if (brightness > 180 && saturation < 0.20) mildewCount++;
+      if (brightness > 180 && saturation < 0.2) mildewCount++;
     }
   }
 
@@ -84,7 +81,7 @@ export async function predictLeafDisease(imagePath: string): Promise<DiseasePred
     disease = "Image is too blurred for reliable checking";
     confidence = "Low";
     advice = "Retake the leaf photo in better light and keep the camera steady.";
-  } else if (yellowRatio > 0.18 && greenRatio < 0.50) {
+  } else if (yellowRatio > 0.18 && greenRatio < 0.5) {
     disease = "Yellowing leaf symptom";
     confidence = "Demo confidence: 68%";
     advice =
@@ -94,7 +91,7 @@ export async function predictLeafDisease(imagePath: string): Promise<DiseasePred
     confidence = "Demo confidence: 72%";
     advice =
       "Remove infected leaves, avoid spraying water on leaves, improve airflow, and keep the plant away from other plants for a few days.";
-  } else if (mildewRatio > 0.22 && greenRatio < 0.30) {
+  } else if (mildewRatio > 0.22 && greenRatio < 0.3) {
     disease = "Possible powdery mildew or pale fungal growth";
     confidence = "Demo confidence: 66%";
     advice =
@@ -109,6 +106,18 @@ export async function predictLeafDisease(imagePath: string): Promise<DiseasePred
     disease,
     confidence,
     advice,
-    mode: "Image analysis demo",
+    mode,
   };
+}
+
+export async function predictLeafDisease(input: string | Buffer): Promise<DiseasePrediction> {
+  const sharpModule = await import("sharp");
+  const sharp = sharpModule.default;
+  const { data, info } = await sharp(input)
+    .resize(480, 480, { fit: "inside", withoutEnlargement: true })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  return analyzeRgbPixels(data, info.width, info.height, "Image analysis demo");
 }
